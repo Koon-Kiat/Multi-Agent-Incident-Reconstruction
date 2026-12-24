@@ -26,13 +26,12 @@ def from_metadata(info):
     if len(vocab)!=len(tokens):
         return None
     try:
-        tokenizer=Tokenizer(models.BPE(vocab, [tuple(merge.split(" ",1)) for merge in merges]))
-        tokenizer.pre_tokenizer=pre_tokenizers.Sequence([
-            pre_tokenizers.Split(Regex(QWEN2_PATTERN),behavior="isolated"),
-            pre_tokenizers.ByteLevel(add_prefix_space=False,use_regex=False)])
+        tokenizer=Tokenizer(models.BPE(vocab, [tuple(merge.split(" ",1)) for merge in merges],byte_level=True))
+        tokenizer.pre_tokenizer=pre_tokenizers.Split(
+            Regex(QWEN2_PATTERN,syntax="oniguruma"),behavior="isolated")
+        return tokenizer.compile()
     except Exception:  # Native tokenizer bindings can raise a generic Exception.
         return None
-    return tokenizer
 
 
 @lru_cache(maxsize=4)
